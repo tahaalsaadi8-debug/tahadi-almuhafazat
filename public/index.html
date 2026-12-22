@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي المحافظات | أي محافظة أذكى؟</title>
+<meta name="description" content="لعبة أسئلة مباشرة بين محافظات السعودية: اختر محافظتك، العب ضد لاعب حقيقي من محافظة ثانية، وارفع ترتيب محافظتك.">
+<meta property="og:title" content="تحدي المحافظات | أي محافظة أذكى؟">
+<meta property="og:description" content="اختر محافظتك والعب مباشرة ضد لاعب من محافظة ثانية. 5 أسئلة، والفائز يرفع ترتيب محافظته.">
+<meta property="og:type" content="website">
+<style>
+:root{--green:#0a7a42;--green2:#0d9a55;--dark:#0b2e1f;--bg:#f2f7f3;--card:#fff;--gold:#d9a51f;--muted:#6b7a70;--red:#d64545}
+*{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;background:linear-gradient(180deg,#e7f4ec,var(--bg));color:#14301f;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+header{text-align:center;padding:18px 0 6px}
+header .flag{font-size:40px}
+h1{margin:4px 0;font-size:34px;color:var(--dark)}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 18px rgba(10,80,45,.08)}
+label{font-weight:700;display:block;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1.5px solid #cfddd3;border-radius:12px;font-size:16px;background:#fff}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cat{padding:8px 14px;border-radius:999px;border:1.5px solid #cfddd3;background:#fff;cursor:pointer;font-size:15px}
+.cat.on{background:var(--green);color:#fff;border-color:var(--green)}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;font-size:19px;font-weight:800;cursor:pointer;margin-top:14px}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#fff;color:var(--green);border:2px solid var(--green)}
+.btn.small{padding:11px;font-size:16px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 4px;border-bottom:1px solid #eef3ef;text-align:right}
+td.pts{font-weight:800;color:var(--green);text-align:left}
+tr.me{background:#e9f7ee;border-radius:8px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tab{flex:1;padding:10px;border-radius:12px;border:1.5px solid #cfddd3;background:#fff;cursor:pointer;font-weight:700}
+.tab.on{background:var(--dark);color:#fff}
+.hidden{display:none!important}
+.vs{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.vs .who{flex:1}.vs .gov{font-weight:800;font-size:18px}.vs .score{font-size:30px;font-weight:900;color:var(--green)}
+.squares{display:flex;gap:5px;justify-content:center;margin-top:6px}
+.sq{width:20px;height:20px;border-radius:6px;background:#e3ece5;font-size:12px;line-height:20px}
+.sq.صح{background:var(--green2);color:#fff}.sq.خطأ,.sq.فاضي{background:var(--red);color:#fff}.sq.جاوب{background:var(--gold);color:#fff}
+.timerbar{height:10px;background:#e3ece5;border-radius:99px;overflow:hidden;margin:12px 0}
+.timerbar>div{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold));transition:width .25s linear}
+.qcat{color:var(--muted);font-size:14px}
+.qtext{font-size:22px;font-weight:800;margin:8px 0 16px;line-height:1.6}
+.opt{display:block;width:100%;text-align:right;padding:14px;margin:8px 0;border:2px solid #dbe7de;border-radius:14px;background:#fff;font-size:17px;cursor:pointer}
+.opt.sel{border-color:var(--gold);background:#fdf6e0}
+.opt.correct{border-color:var(--green2);background:#e9f7ee;font-weight:800}
+.opt.wrong{border-color:var(--red);background:#fdecec}
+.big{font-size:56px;text-align:center}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.spin{width:54px;height:54px;border:6px solid #d8ead d;border:6px solid #d8eadd;border-top-color:var(--green);border-radius:50%;margin:18px auto;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.review{text-align:right;font-size:15px}
+.review div{padding:8px 0;border-bottom:1px solid #eef3ef}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="flag">🇸🇦</div>
+  <h1>تحدي المحافظات</h1>
+  <p class="sub">أي محافظة أذكى؟ العب مباشرة ضد لاعب من محافظة ثانية وارفع ترتيب محافظتك</p>
+</header>
+
+<!-- الرئيسية -->
+<section id="home">
+  <div class="card">
+    <label for="gov">محافظتك</label>
+    <select id="gov"></select>
+    <label for="name">اسمك (اختياري)</label>
+    <input id="name" maxlength="20" placeholder="مثال: أبو فهد">
+    <label>فئات الأسئلة (اختر 3 على الأقل)</label>
+    <div class="cats" id="cats"></div>
+    <button class="btn" id="playLive">العب مباشر ضد لاعب حقيقي ⚔️</button>
+    <button class="btn ghost" id="playBot">العب ضد الكمبيوتر 🤖</button>
+    <p class="muted center" id="daily"></p>
+    <p class="muted center" id="waitingNow"></p>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab on" id="tabGovs">ترتيب المحافظات</button>
+      <button class="tab" id="tabRegions">ترتيب المناطق</button>
+    </div>
+    <table id="board"></table>
+  </div>
+
+  <div class="card" id="vsCard">
+    <h3 style="margin:4px 0 8px">آخر المواجهات بين المحافظات</h3>
+    <table id="vsTable"></table>
+  </div>
+</section>
+
+<!-- الانتظار -->
+<section id="waiting" class="hidden">
+  <div class="card center">
+    <div class="spin"></div>
+    <h2>ندور لك خصم من محافظة ثانية…</h2>
+    <p class="muted" id="waitInfo"></p>
+    <button class="btn ghost hidden" id="waitBot">طوّلت؟ العب ضد الكمبيوتر</button>
+    <button class="btn ghost" id="cancelWait">إلغاء</button>
+  </div>
+</section>
+
+<!-- المباراة -->
+<section id="match" class="hidden">
+  <div class="card">
+    <div class="vs">
+      <div class="who"><div class="gov" id="meGov"></div><div class="muted" id="meName"></div><div class="score" id="meScore">0</div><div class="squares" id="meSq"></div></div>
+      <div style="font-weight:900;color:var(--gold)">ضد</div>
+      <div class="who"><div class="gov" id="oppGov"></div><div class="muted" id="oppName"></div><div class="score" id="oppScore">0</div><div class="squares" id="oppSq"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="center muted" id="qInfo"></div>
+    <div class="timerbar"><div id="timerFill" style="width:100%"></div></div>
+    <div class="qcat" id="qCat"></div>
+    <div class="qtext" id="qText"></div>
+    <div id="opts"></div>
+  </div>
+</section>
+
+<!-- النتيجة -->
+<section id="result" class="hidden">
+  <div class="card center">
+    <div class="big" id="resEmoji">🏆</div>
+    <h2 id="resTitle"></h2>
+    <p id="resScore" style="font-size:20px;font-weight:800"></p>
+    <p class="muted" id="resReason"></p>
+    <div class="row">
+      <button class="btn small" id="shareWa">شارك واتساب</button>
+      <button class="btn small ghost" id="copyLink">انسخ رابط اللعبة</button>
+    </div>
+    <button class="btn" id="again">العب مرة ثانية</button>
+    <button class="btn ghost" id="toHome">الرئيسية والترتيب</button>
+  </div>
+  <div class="card review"><h3 style="margin:4px 0">مراجعة الأسئلة</h3><div id="review"></div></div>
+</section>
+
+<footer>تحدي المحافظات — 5 أسئلة، 15 ثانية للسؤال، 3 مباريات باليوم</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let playerId = localStorage.getItem("tm_player");
+if (!playerId) { playerId = "p-" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("tm_player", playerId); }
+let state = null, boardMode = "govs", matchId = null, pollTimer = null, lastQ = -2;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "صار خطأ، حاول مرة ثانية");
+  return d;
+}
+function profile() {
+  return { playerId, gov: $("gov").value, name: $("name").value.trim(),
+    cats: [...document.querySelectorAll(".cat.on")].map(e => e.textContent) };
+}
+function show(id) { ["home","waiting","match","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+
+async function loadState() {
+  state = await api("/api/state?playerId=" + encodeURIComponent(playerId));
+  const savedGov = localStorage.getItem("tm_gov"), savedName = localStorage.getItem("tm_name");
+  $("gov").innerHTML = state.governorates.map(g => `<option ${g.name===savedGov?"selected":""}>${g.name}</option>`).join("");
+  if (savedName) $("name").value = savedName;
+  const savedCats = JSON.parse(localStorage.getItem("tm_cats") || "null");
+  $("cats").innerHTML = state.categories.map(c =>
+    `<button type="button" class="cat ${!savedCats || savedCats.includes(c) ? "on" : ""}">${c}</button>`).join("");
+  document.querySelectorAll(".cat").forEach(el => el.onclick = () => {
+    if (el.classList.contains("on") && document.querySelectorAll(".cat.on").length <= 3) return alert("لازم 3 فئات على الأقل");
+    el.classList.toggle("on");
+  });
+  $("daily").textContent = state.daily ? `مبارياتك اليوم: ${state.daily.used} من ${state.daily.limit}` + (state.daily.streak > 1 ? ` • ستريك ${state.daily.streak} أيام 🔥` : "") : "";
+  $("waitingNow").textContent = state.waiting ? `فيه ${state.waiting} لاعب ينتظر الحين` : "";
+  renderBoard();
+  $("vsTable").innerHTML = state.vs.length ? state.vs.map(v =>
+    `<tr><td>${v.a}</td><td class="pts">${v.aWins} - ${v.bWins}</td><td>${v.b}</td><td class="muted">${v.matches} مباراة</td></tr>`).join("")
+    : `<tr><td class="muted">لسا ما فيه مواجهات، كن أول واحد يلعب</td></tr>`;
+}
+function renderBoard() {
+  const rows = boardMode === "govs" ? state.leaderboard.govs : state.leaderboard.regions;
+  const myGov = $("gov").value;
+  $("board").innerHTML = rows.map((r, i) =>
+    `<tr class="${r.name === myGov ? "me" : ""}"><td>${i === 0 ? "👑" : i + 1}</td><td><b>${r.name}</b>${r.region ? `<div class="muted" style="font-size:12px">${r.region}</div>` : ""}</td><td class="muted">${r.matches} مباراة</td><td class="pts">${r.points}</td></tr>`).join("");
+}
+$("tabGovs").onclick = () => { boardMode = "govs"; $("tabGovs").classList.add("on"); $("tabRegions").classList.remove("on"); renderBoard(); };
+$("tabRegions").onclick = () => { boardMode = "regions"; $("tabRegions").classList.add("on"); $("tabGovs").classList.remove("on"); renderBoard(); };
+$("gov").onchange = renderBoard;
+
+function saveProfile() { const p = profile(); localStorage.setItem("tm_gov", p.gov); localStorage.setItem("tm_name", p.name); localStorage.setItem("tm_cats", JSON.stringify(p.cats)); }
+
+$("playLive").onclick = async () => {
+  saveProfile();
+  try {
+    const d = await api("/api/join", profile());
+    if (d.matchId) return startMatch(d.matchId);
+    show("waiting"); $("waitBot").classList.add("hidden");
+    pollTimer = setInterval(async () => {
+      try {
+        const q = await api("/api/queue?playerId=" + encodeURIComponent(playerId));
+        $("waitInfo").textContent = `منتظر من ${q.waitedSec} ثانية • اللي ينتظرون الحين: ${q.waiting}`;
+        if (q.canComputer) $("waitBot").classList.remove("hidden");
+        if (q.matchId) { clearInterval(pollTimer); startMatch(q.matchId); }
+      } catch (e) {}
+    }, 1500);
+  } catch (e) { alert(e.message); }
+};
+$("cancelWait").onclick = async () => { clearInterval(pollTimer); await api("/api/cancel", { playerId }).catch(()=>{}); show("home"); loadState(); };
+async function playComputer() {
+  saveProfile(); clearInterval(pollTimer);
+  try { const d = await api("/api/computer", profile()); startMatch(d.matchId); }
+  catch (e) { alert(e.message); show("home"); }
+}
+$("playBot").onclick = playComputer;
+$("waitBot").onclick = playComputer;
+
+function squares(el, prog) {
+  el.innerHTML = prog.map(s => `<div class="sq ${s}">${s === "صح" ? "✓" : s === "خطأ" || s === "فاضي" ? "✗" : s === "جاوب" ? "•" : ""}</div>`).join("");
+}
+function startMatch(id) {
+  matchId = id; lastQ = -2; show("match");
+  clearInterval(pollTimer);
+  pollTimer = setInterval(pollMatch, 700); pollMatch();
+}
+async function pollMatch() {
+  let m;
+  try { m = await api("/api/match/" + matchId + "?playerId=" + encodeURIComponent(playerId)); } catch (e) { return; }
+  $("meGov").textContent = m.me.gov; $("meName").textContent = m.me.name;
+  $("oppGov").textContent = m.opp.gov; $("oppName").textContent = m.opp.name + (m.opp.bot ? " 🤖" : "");
+  $("meScore").textContent = m.me.score; $("oppScore").textContent = m.opp.score;
+  squares($("meSq"), m.me.progress); squares($("oppSq"), m.opp.progress);
+  if (m.finished) { clearInterval(pollTimer); return showResult(m); }
+  if (m.qIndex < 0) {
+    $("qInfo").textContent = "استعد… تبدأ المباراة بعد " + Math.ceil(m.startInMs / 1000);
+    $("qText").textContent = `${m.me.gov} ضد ${m.opp.gov}`; $("qCat").textContent = ""; $("opts").innerHTML = "";
+    $("timerFill").style.width = "100%"; return;
+  }
+  $("qInfo").textContent = `السؤال ${m.qIndex + 1} من 5` + (m.inReveal ? " • الإجابة الصحيحة بالأخضر" : "");
+  $("timerFill").style.width = (m.inReveal ? (m.nextInMs / 2500 * 100) : (m.qEndsInMs / 15000 * 100)) + "%";
+  if (m.qIndex !== lastQ || m.inReveal) {
+    lastQ = m.qIndex;
+    $("qCat").textContent = m.question.cat;
+    $("qText").textContent = m.question.text;
+    $("opts").innerHTML = m.question.options.map((o, i) => {
+      let cls = "opt";
+      if (m.inReveal && i === m.question.correct) cls += " correct";
+      else if (m.inReveal && i === m.myChoice) cls += " wrong";
+      else if (!m.inReveal && i === m.myChoice) cls += " sel";
+      return `<button class="${cls}" data-i="${i}" ${m.inReveal || m.myChoice !== null ? "disabled" : ""}>${"أبجد"[i]}. ${o}</button>`;
+    }).join("");
+    document.querySelectorAll(".opt").forEach(el => el.onclick = async () => {
+      document.querySelectorAll(".opt").forEach(x => x.disabled = true);
+      el.classList.add("sel");
+      await api("/api/answer", { matchId, playerId, choice: Number(el.dataset.i) }).catch(()=>{});
+    });
+  }
+}
+function showResult(m) {
+  show("result");
+  const r = m.result;
+  $("resEmoji").textContent = m.cancelled ? "😕" : r.draw ? "🤝" : r.iWon ? "🏆" : "💪";
+  $("resTitle").textContent = m.cancelled ? "انلغت المباراة" : r.draw ? "تعادل!" : r.iWon ? `فازت ${m.me.gov}!` : `فازت ${m.opp.gov}`;
+  $("resScore").textContent = `${m.me.gov} ${r.myScore} — ${r.oppScore} ${m.opp.gov}`;
+  $("resReason").textContent = r.reason;
+  $("review").innerHTML = r.review.map((q, i) =>
+    `<div><b>${i + 1}. ${q.text}</b><br>الصح: ${q.options[q.correct]} ${q.myChoice === q.correct ? "✅" : q.myChoice === null ? "⏰ ما جاوبت" : "❌ جوابك: " + q.options[q.myChoice]}</div>`).join("");
+  const text = `لعبت تحدي المحافظات: ${m.me.gov} ${r.myScore} — ${r.oppScore} ${m.opp.gov}. تقدر تهزم محافظتي؟`;
+  $("shareWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + location.href), "_blank");
+  $("copyLink").onclick = async () => { await navigator.clipboard.writeText(location.href); $("copyLink").textContent = "اننسخ الرابط ✅"; };
+  loadState();
+}
+$("again").onclick = () => { show("home"); loadState(); };
+$("toHome").onclick = () => { show("home"); loadState(); };
+loadState().catch(e => alert(e.message));
+</script>
+</body>
+</html>
