@@ -8,9 +8,11 @@
 <meta property="og:title" content="تحدي المحافظات | أي محافظة أذكى؟">
 <meta property="og:description" content="اختر محافظتك والعب مباشرة ضد لاعب من محافظة ثانية. 5 أسئلة، والفائز يرفع ترتيب محافظته.">
 <meta property="og:type" content="website">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
 <style>
 :root{--green:#0a7a42;--green2:#0d9a55;--dark:#0b2e1f;--bg:#f2f7f3;--card:#fff;--gold:#d9a51f;--muted:#6b7a70;--red:#d64545}
-*{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box;font-family:"Thmanyah Sans","Segoe UI",Tahoma,Arial,sans-serif}
+h1,h2,h3,.qtext,.vs .gov,.vs .score{font-family:"Thmanyah Serif Display","Thmanyah Sans","Segoe UI",Tahoma,serif}
 body{margin:0;background:linear-gradient(180deg,#e7f4ec,var(--bg));color:#14301f;min-height:100vh}
 .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
 header{text-align:center;padding:18px 0 6px}
@@ -142,7 +144,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
   <div class="card review"><h3 style="margin:4px 0">مراجعة الأسئلة</h3><div id="review"></div></div>
 </section>
 
-<footer>تحدي المحافظات — 5 أسئلة، 15 ثانية للسؤال، 3 مباريات باليوم</footer>
+<footer>تحدي المحافظات — 5 أسئلة، 10 ثوانٍ للسؤال، 3 مباريات باليوم</footer>
 </div>
 
 <script>
@@ -186,7 +188,7 @@ function renderBoard() {
   const rows = boardMode === "govs" ? state.leaderboard.govs : state.leaderboard.regions;
   const myGov = $("gov").value;
   $("board").innerHTML = rows.map((r, i) =>
-    `<tr class="${r.name === myGov ? "me" : ""}"><td>${i === 0 ? "👑" : i + 1}</td><td><b>${r.name}</b>${r.region ? `<div class="muted" style="font-size:12px">${r.region}</div>` : ""}</td><td class="muted">${r.matches} مباراة</td><td class="pts">${r.points}</td></tr>`).join("");
+    `<tr class="${r.name === myGov ? "me" : ""}"><td>${i === 0 && r.points > 0 ? "👑" : i + 1}</td><td><b>${r.name}</b>${r.region ? `<div class="muted" style="font-size:12px">${r.region}</div>` : ""}</td><td class="muted">${r.matches} مباراة</td><td class="pts">${r.points}</td></tr>`).join("");
 }
 $("tabGovs").onclick = () => { boardMode = "govs"; $("tabGovs").classList.add("on"); $("tabRegions").classList.remove("on"); renderBoard(); };
 $("tabRegions").onclick = () => { boardMode = "regions"; $("tabRegions").classList.add("on"); $("tabGovs").classList.remove("on"); renderBoard(); };
@@ -241,7 +243,7 @@ async function pollMatch() {
     $("timerFill").style.width = "100%"; return;
   }
   $("qInfo").textContent = `السؤال ${m.qIndex + 1} من 5` + (m.inReveal ? " • الإجابة الصحيحة بالأخضر" : "");
-  $("timerFill").style.width = (m.inReveal ? (m.nextInMs / 2500 * 100) : (m.qEndsInMs / 15000 * 100)) + "%";
+  $("timerFill").style.width = (m.inReveal ? (m.nextInMs / 2500 * 100) : (m.qEndsInMs / 10000 * 100)) + "%";
   if (m.qIndex !== lastQ || m.inReveal) {
     lastQ = m.qIndex;
     $("qCat").textContent = m.question.cat;
