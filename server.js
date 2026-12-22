@@ -318,6 +318,7 @@ function readBody(req) {
 }
 
 const indexHtml = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+const ogImage = fs.readFileSync(path.join(__dirname, "public", "og.jpg"));
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
@@ -327,6 +328,10 @@ const server = http.createServer(async (req, res) => {
       siteStats.visits++;
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(indexHtml);
+    }
+    if (p === "/og.jpg") {
+      res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" });
+      return res.end(ogImage);
     }
     if (p === "/admin") {
       if (!adminOk(url)) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("مو موجود"); }
