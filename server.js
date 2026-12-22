@@ -23,10 +23,21 @@ const queue = [];            // {playerId,name,gov,cats,joinedAt,lastSeen}
 const matches = new Map();   // id -> match
 const vsRecords = new Map(); // "أ|ب" -> {a,b,aWins,bWins,draws,matches}
 
+// ---------- إحصائيات الموقع (بالذاكرة، تتصفر عند إعادة التشغيل) ----------
+const siteStats = {
+  startedAt: Date.now(),
+  visits: 0,               // زيارات الصفحة الرئيسية (كل تحميل)
+  uniquePlayers: new Set(),// معرفات لاعبين ظهرت
+  liveMatches: 0,          // مباريات مباشرة ضد لاعبين حقيقيين
+  computerMatches: 0,      // مباريات ضد الكمبيوتر
+  lastMatchAt: null        // وقت آخر مباراة بدأت
+};
+
 const today = () => new Date().toISOString().slice(0, 10);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function getPlayer(id, name, gov) {
+  if (id) siteStats.uniquePlayers.add(id);
   let p = players.get(id);
   if (!p) { p = { id, name: name || "", gov, day: today(), count: 0, streak: 0, lastDay: "" }; players.set(id, p); }
   if (p.day !== today()) { p.day = today(); p.count = 0; }
@@ -75,6 +86,8 @@ function createMatch(a, b, vsComputer) {
     });
   }
   matches.set(m.id, m);
+  if (vsComputer) siteStats.computerMatches++; else siteStats.liveMatches++;
+  siteStats.lastMatchAt = Date.now();
   [a, b].forEach((x, i) => {
     if (i === 1 && vsComputer) return;
     const p = getPlayer(x.playerId, x.name, x.gov);
@@ -199,6 +212,70 @@ function tryPair() {
 }
 const waitingMatches = new Map(); // playerId -> matchId (بعد التزاوج)
 
+// ---------- إحصائيات الأدمن ----------
+function adminOk(url) {
+  const expected = process.env.ADMIN_KEY || "";
+  const given = url.searchParams.get("key") || "";
+  if (!expected || !given) return false;
+  const a = Buffer.from(given), b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+function adminStats() {
+  tryPair(); // ينظف الطابور من المنقطعين
+  const now = Date.now();
+  let running = 0;
+  matches.forEach(m => { if (!m.finished && now < m.startAt + 5 * CYCLE + 60000) running++; });
+  const lb = leaderboard();
+  return {
+    visits: siteStats.visits,
+    uniquePlayers: siteStats.uniquePlayers.size,
+    totalMatches: siteStats.liveMatches + siteStats.computerMatches,
+    liveMatches: siteStats.liveMatches,
+    computerMatches: siteStats.computerMatches,
+    runningMatches: running,
+    waitingInQueue: queue.length,
+    lastMatchAt: siteStats.lastMatchAt ? new Date(siteStats.lastMatchAt).toISOString() : null,
+    serverStartedAt: new Date(siteStats.startedAt).toISOString(),
+    topGovernorates: lb.govs.slice(0, 5).map(g => ({ name: g.name, points: g.points, matches: g.matches, wins: g.wins })),
+    note: "العدّادات بالذاكرة وتبدأ من صفر عند إعادة تشغيل السيرفر"
+  };
+}
+function adminPage(s) {
+  const fmtDate = iso => iso ? new Date(iso).toLocaleString("ar-SA", { timeZone: "Asia/Muscat" }) : "لسا ما فيه";
+  const card = (label, value, sub) => `<div class="card"><div class="num">${value}</div><div class="label">${label}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+  const top = s.topGovernorates.map((g, i) => `<tr><td>${i + 1}</td><td>${g.name}</td><td>${g.points}</td><td>${g.matches}</td><td>${g.wins}</td></tr>`).join("");
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="15">
+<title>إحصائيات تحدي المحافظات</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
+<style>
+body{font-family:"Thmanyah Sans",system-ui,sans-serif;background:#0b3d2e;color:#fff;margin:0;padding:20px}
+h1{font-family:"Thmanyah Serif Display","Thmanyah Sans",sans-serif;text-align:center;margin:8px 0 4px}
+.note{text-align:center;opacity:.85;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:900px;margin:0 auto}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px;text-align:center}
+.num{font-family:"Thmanyah Serif Display","Thmanyah Sans",sans-serif;font-size:40px;font-weight:900;line-height:1.1}
+.label{font-size:16px;opacity:.95}.sub{font-size:13px;opacity:.75;margin-top:4px}
+table{width:100%;max-width:900px;margin:24px auto 0;border-collapse:collapse;background:rgba(255,255,255,.08);border-radius:16px;overflow:hidden}
+th,td{padding:10px;text-align:center}th{background:rgba(255,255,255,.12)}
+.foot{text-align:center;opacity:.7;margin-top:18px;font-size:14px}
+</style></head><body>
+<h1>📊 إحصائيات تحدي المحافظات</h1>
+<p class="note">العدّادات تبدأ من صفر عند إعادة تشغيل السيرفر (محفوظة بالذاكرة) · الصفحة تتحدث كل 15 ثانية</p>
+<div class="grid">
+${card("زيارات الموقع", s.visits)}
+${card("لاعبين فريدين", s.uniquePlayers)}
+${card("كل المباريات", s.totalMatches, `مباشرة ${s.liveMatches} · ضد الكمبيوتر ${s.computerMatches}`)}
+${card("مباريات جارية الآن", s.runningMatches)}
+${card("منتظرين بالطابور الآن", s.waitingInQueue)}
+${card("آخر مباراة", fmtDate(s.lastMatchAt))}
+</div>
+<table><tr><th>#</th><th>المحافظة</th><th>النقاط</th><th>مباريات</th><th>فوز</th></tr>${top}</table>
+<p class="foot">السيرفر شغال من: ${fmtDate(s.serverStartedAt)} (توقيت مسقط)</p>
+</body></html>`;
+}
+
 // ---------- HTTP ----------
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -219,8 +296,18 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
   try {
     if (p === "/" || p === "/index.html") {
+      siteStats.visits++;
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       return res.end(indexHtml);
+    }
+    if (p === "/admin") {
+      if (!adminOk(url)) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("مو موجود"); }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(adminPage(adminStats()));
+    }
+    if (p === "/api/admin/stats") {
+      if (!adminOk(url)) return send(res, 404, { error: "مو موجود" });
+      return send(res, 200, adminStats());
     }
     if (p === "/api/state") {
       const pid = url.searchParams.get("playerId") || "";
