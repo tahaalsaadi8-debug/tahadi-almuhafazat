@@ -6,7 +6,7 @@ const crypto = require("crypto");
 const { GOVERNORATES, CATEGORIES, QUESTIONS } = require("./data");
 
 const PORT = process.env.PORT || 3000;
-const Q_TIME = Number(process.env.TM_Q_TIME_MS) || 15000;   // 15 ثانية للسؤال
+const Q_TIME = Number(process.env.TM_Q_TIME_MS) || 10000;   // 10 ثوانٍ للسؤال
 const REVEAL = Number(process.env.TM_REVEAL_MS) || 2500;    // عرض الإجابة
 const CYCLE = Q_TIME + REVEAL;
 const COUNTDOWN = Number(process.env.TM_COUNTDOWN_MS) || 3000; // عد تنازلي قبل البداية
@@ -15,8 +15,8 @@ const WIN_BONUS = 50;
 
 // ---------- الحالة بالذاكرة ----------
 const govStats = new Map(); // name -> {name, region, points, matches, wins}
-GOVERNORATES.forEach(([name, region], i) => {
-  govStats.set(name, { name, region, points: 900 - i * 17, matches: 180 - i * 4, wins: 70 - i * 2 });
+GOVERNORATES.forEach(([name, region]) => {
+  govStats.set(name, { name, region, points: 0, matches: 0, wins: 0 });
 });
 const players = new Map();   // id -> {id,name,gov,day,count,streak,lastDay}
 const queue = [];            // {playerId,name,gov,cats,joinedAt,lastSeen}
@@ -70,7 +70,7 @@ function createMatch(a, b, vsComputer) {
       const correct = Math.random() < 0.62;
       m.players[1].answers[i] = {
         choice: correct ? q.correct : (q.correct + 1 + Math.floor(Math.random() * 3)) % 4,
-        at: m.startAt + i * CYCLE + 3000 + Math.random() * 9000
+        at: m.startAt + i * CYCLE + 2000 + Math.random() * Math.max(1000, Q_TIME - 3000)
       };
     });
   }
