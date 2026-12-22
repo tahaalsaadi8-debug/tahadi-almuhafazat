@@ -15,9 +15,12 @@ const WIN_BONUS = 50;
 
 // ---------- الحالة بالذاكرة ----------
 const govStats = new Map(); // name -> {name, region, points, matches, wins}
-GOVERNORATES.forEach(([name, region]) => {
-  govStats.set(name, { name, region, points: 0, matches: 0, wins: 0 });
+const GOV_COLORS = ["#0d7a45","#c9a227","#2e86ab","#c0392b","#7d5ba6","#e07a3f","#1a9e8f","#d65d8f","#5b8c5a","#b5651d"];
+GOVERNORATES.forEach(([name, region], i) => {
+  govStats.set(name, { name, region, points: 0, matches: 0, wins: 0, correct: 0, answered: 0, answerMs: 0, color: GOV_COLORS[i % GOV_COLORS.length] });
 });
+const challenges = new Map(); // code -> {code, host, createdAt, lastSeen, matchId}
+const REACTIONS = ["👏","😂","🔥","😮","😤","🤝"];
 const players = new Map();   // id -> {id,name,gov,day,count,streak,lastDay}
 const queue = [];            // {playerId,name,gov,cats,joinedAt,lastSeen}
 const matches = new Map();   // id -> match
@@ -78,7 +81,7 @@ function createMatch(a, b, vsComputer) {
       { id: a.playerId, name: a.name || "لاعب", gov: a.gov, answers: {}, lastSeen: Date.now(), bot: false },
       { id: b.playerId, name: b.name || "لاعب", gov: b.gov, answers: {}, lastSeen: Date.now(), bot: !!vsComputer }
     ],
-    finished: false, cancelled: false, result: null, counted: false
+    finished: false, cancelled: false, result: null, counted: false, reactions: [], reactSeq: 0
   };
   if (vsComputer) {
     // إجابات الكمبيوتر مسبقة: يصيب غالباً بعد ثوانٍ
@@ -130,6 +133,13 @@ function finishMatch(m, reason, winnerIdx) {
     const g = govStats.get(pl.gov); if (!g) return;
     g.points += scores[i]; g.matches++;
     if (winner === i) g.wins++;
+    for (let qi = 0; qi < 5; qi++) {
+      const ans = pl.answers[qi]; if (!ans) continue;
+      const dt = ans.at - (m.startAt + qi * CYCLE);
+      if (dt < 0 || dt > Q_TIME) continue;
+      g.answered++; g.answerMs += dt;
+      if (ans.choice === m.questions[qi].correct) g.correct++;
+    }
   });
   const [A, B] = [m.players[0].gov, m.players[1].gov].sort();
   const key = A + "|" + B;
@@ -181,17 +191,28 @@ function matchState(m, playerId) {
     question: cur ? { cat: cur.cat, text: cur.text, options: cur.options, correct: (inReveal || m.finished) ? cur.correct : null } : null,
     myChoice: qIndex >= 0 && m.players[me].answers[qIndex] ? m.players[me].answers[qIndex].choice : null,
     me: view(me), opp: view(1 - me),
+    reactions: m.reactions.slice(-8).map(r => ({ seq: r.seq, emoji: r.emoji, mine: r.from === playerId })),
     result: m.finished ? { ...m.result, myScore: m.result.scores[me], oppScore: m.result.scores[1 - me], iWon: m.result.winner === me, draw: m.result.winner === -1,
+      myStats: (() => { let c=0,a=0,ms=0; for(let qi=0;qi<5;qi++){const ans=m.players[me].answers[qi]; if(!ans)continue; const dt=ans.at-(m.startAt+qi*CYCLE); if(dt<0||dt>Q_TIME)continue; a++; ms+=dt; if(ans.choice===m.questions[qi].correct)c++;} return {correct:c, answered:a, avgSec: a?Math.round(ms/a/100)/10:null}; })(),
+      govCard: (() => { const lb=leaderboard().govs; const idx=lb.findIndex(g=>g.name===m.players[me].gov); const g=lb[idx];
+        const above=idx>0?lb[idx-1]:null, below=idx<lb.length-1?lb[idx+1]:null;
+        return { name:g.name, points:g.points, rank:idx+1, total:lb.length, color:g.color,
+          above: above?{name:above.name,points:above.points,color:above.color}:null,
+          below: below?{name:below.name,points:below.points,color:below.color}:null,
+          pointsToNext: above?Math.max(0,above.points-g.points+ (above.points===g.points?0:1)):0 }; })(),
       review: m.questions.map((q, i) => ({ text: q.text, options: q.options, correct: q.correct,
         myChoice: m.players[me].answers[i] ? m.players[me].answers[i].choice : null })) } : null
   };
 }
 
 function leaderboard() {
-  const govs = [...govStats.values()].sort((a, b) => b.points - a.points);
+  const enrich = g => ({ ...g, correctPct: g.answered ? Math.round(g.correct / g.answered * 100) : null,
+    avgSec: g.answered ? Math.round(g.answerMs / g.answered / 100) / 10 : null });
+  const govs = [...govStats.values()].sort((a, b) => b.points - a.points || b.wins - a.wins).map(enrich);
   const regions = {};
-  govs.forEach(g => { regions[g.region] = regions[g.region] || { name: g.region, points: 0, matches: 0 }; regions[g.region].points += g.points; regions[g.region].matches += g.matches; });
-  return { govs, regions: Object.values(regions).sort((a, b) => b.points - a.points) };
+  govs.forEach((g, i) => { const r = regions[g.region] = regions[g.region] || { name: g.region, points: 0, matches: 0, wins: 0, correct: 0, answered: 0, answerMs: 0, color: GOV_COLORS[Object.keys(regions).length % GOV_COLORS.length] };
+    r.points += g.points; r.matches += g.matches; r.wins += g.wins; r.correct += g.correct; r.answered += g.answered; r.answerMs += g.answerMs; });
+  return { govs, regions: Object.values(regions).sort((a, b) => b.points - a.points).map(enrich) };
 }
 
 function tryPair() {
@@ -378,6 +399,57 @@ const server = http.createServer(async (req, res) => {
         { playerId: "bot-" + crypto.randomUUID(), name: "الكمبيوتر", gov: botGov, cats: [] }, true);
       waitingMatches.set(b.playerId, m.id);
       return send(res, 200, { ok: true, matchId: m.id });
+    }
+    if (p === "/api/challenge" && req.method === "POST") {
+      const b = await readBody(req);
+      if (!b.playerId || !govStats.has(b.gov)) return send(res, 400, { error: "اختر محافظتك أول" });
+      const pl = getPlayer(b.playerId, b.name, b.gov);
+      if (pl.count >= DAILY_LIMIT) return send(res, 403, { error: "خلصت مبارياتك اليوم (3)، تعال بكرة" });
+      let code; do { code = crypto.randomBytes(3).toString("hex").toUpperCase(); } while (challenges.has(code));
+      challenges.set(code, { code, host: { playerId: b.playerId, name: (b.name || "").slice(0, 20), gov: b.gov, cats: b.cats || [] },
+        createdAt: Date.now(), lastSeen: Date.now(), matchId: null });
+      return send(res, 200, { ok: true, code, path: "/?challenge=" + code });
+    }
+    if (p === "/api/challenge" && req.method === "GET") {
+      const code = (url.searchParams.get("code") || "").toUpperCase();
+      const pid = url.searchParams.get("playerId") || "";
+      const ch = challenges.get(code);
+      if (!ch || Date.now() - ch.createdAt > 30 * 60000) return send(res, 404, { error: "رابط التحدي انتهى أو مو موجود" });
+      if (pid === ch.host.playerId) ch.lastSeen = Date.now();
+      return send(res, 200, { code, hostGov: ch.host.gov, hostName: ch.host.name, matchId: ch.matchId,
+        hostOnline: Date.now() - ch.lastSeen < 20000, mine: pid === ch.host.playerId });
+    }
+    if (p === "/api/challenge/join" && req.method === "POST") {
+      const b = await readBody(req);
+      const ch = challenges.get((b.code || "").toUpperCase());
+      if (!ch || Date.now() - ch.createdAt > 30 * 60000) return send(res, 404, { error: "رابط التحدي انتهى أو مو موجود" });
+      if (ch.matchId) return send(res, 409, { error: "التحدي بدأ خلاص" });
+      if (!b.playerId || !govStats.has(b.gov)) return send(res, 400, { error: "اختر محافظتك أول" });
+      if (b.playerId === ch.host.playerId) return send(res, 400, { error: "هذا تحديك أنت، ارسله لصديقك" });
+      if (b.gov === ch.host.gov) return send(res, 400, { error: "اختر محافظة غير " + ch.host.gov + " عشان تتحداه" });
+      if (Date.now() - ch.lastSeen > 60000) return send(res, 410, { error: "صاحب التحدي طلع، اطلب منه رابط جديد" });
+      const pl = getPlayer(b.playerId, b.name, b.gov);
+      if (pl.count >= DAILY_LIMIT) return send(res, 403, { error: "خلصت مبارياتك اليوم (3)، تعال بكرة" });
+      const m = createMatch(ch.host, { playerId: b.playerId, name: (b.name || "").slice(0, 20), gov: b.gov, cats: b.cats || [] }, false);
+      ch.matchId = m.id;
+      waitingMatches.set(ch.host.playerId, m.id); waitingMatches.set(b.playerId, m.id);
+      return send(res, 200, { ok: true, matchId: m.id });
+    }
+    if (p === "/api/challenge/cancel" && req.method === "POST") {
+      const b = await readBody(req);
+      const ch = challenges.get((b.code || "").toUpperCase());
+      if (ch && ch.host.playerId === b.playerId && !ch.matchId) challenges.delete(ch.code);
+      return send(res, 200, { ok: true });
+    }
+    if (p === "/api/react" && req.method === "POST") {
+      const b = await readBody(req);
+      const m = matches.get(b.matchId);
+      if (!m) return send(res, 404, { error: "ما لقينا المباراة" });
+      if (!m.players.find(x => x.id === b.playerId)) return send(res, 403, { error: "مو لاعب بهالمباراة" });
+      if (!REACTIONS.includes(b.emoji)) return send(res, 400, { error: "تفاعل غير معروف" });
+      m.reactions.push({ seq: ++m.reactSeq, from: b.playerId, emoji: b.emoji, at: Date.now() });
+      if (m.reactions.length > 30) m.reactions.splice(0, m.reactions.length - 30);
+      return send(res, 200, { ok: true, seq: m.reactSeq });
     }
     if (p === "/api/answer" && req.method === "POST") {
       const b = await readBody(req);
