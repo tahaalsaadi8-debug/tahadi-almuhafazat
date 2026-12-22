@@ -11,109 +11,237 @@
 <meta name="theme-color" content="#063d24">
 <script>(function(){var t=localStorage.getItem("tm_theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
+<script defer src="https://code.createjs.com/1.0.0/tweenjs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/konva@9.3.20/konva.min.js"></script>
 <style>
-:root{--green:#0a5c36;--green2:#0d7a45;--deep:#063d24;--gold:#c9a227;--gold2:#e6c65c;--sand:#f4ecd9;--bg:#f7f3e8;--card:#fffdf7;--ink:#17301f;--muted:#6d7a6a;--line:#e3dcc4;--red:#c0392b;--chip:#fff;--shadow:0 10px 30px rgba(6,61,36,.12)}
-html[data-theme="dark"]{--green:#1d9e63;--green2:#25b874;--deep:#eaf5ec;--gold:#d9b23a;--gold2:#f0d47a;--sand:#123524;--bg:#07231a;--card:#0c3325;--ink:#eef6ee;--muted:#a9bfa9;--line:#1d4d38;--chip:#0f3d2b;--shadow:0 10px 30px rgba(0,0,0,.45)}
+:root{--green:#0a5c36;--green2:#0d7a45;--deep:#063d24;--gold:#b8912a;--gold2:#e6c65c;--sand:#f1e6cb;--bg:#f7f2e4;--card:#fffdf6;--ink:#17301f;--muted:#46563f;--line:#e0d5b8;--red:#c0392b;--chip:#fff;--teal:#12836f;--shadow:0 12px 32px rgba(6,61,36,.13);--sky1:#bfe3ef;--sky2:#f6e7c1}
+html[data-theme="dark"]{--green:#1d9e63;--green2:#25b874;--deep:#eaf5ec;--gold:#d9b23a;--gold2:#f0d47a;--sand:#123524;--bg:#06231a;--card:#0b3123;--ink:#eef6ee;--muted:#aec6ae;--line:#1e4f39;--chip:#0f3d2b;--teal:#2bbfa5;--shadow:0 12px 32px rgba(0,0,0,.5);--sky1:#0a2e44;--sky2:#123a2e}
 *{box-sizing:border-box;font-family:"Thmanyah Sans","Segoe UI",Tahoma,Arial,sans-serif}
-h1,h2,h3,.qtext,.vs .gov,.vs .score{font-family:"Thmanyah Serif Display","Thmanyah Sans","Segoe UI",Tahoma,serif}
-body{margin:0;color:var(--ink);min-height:100vh;background:
- radial-gradient(600px 300px at 50% -80px,rgba(201,162,39,.25),transparent 60%),
- linear-gradient(180deg,var(--sand),var(--bg) 45%);transition:background .3s,color .3s}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.16'%3E%3Cpath d='M36 6l8 14 16-4-4 16 14 8-14 8 4 16-16-4-8 14-8-14-16 4 4-16L6 40l14-8-4-16 16 4z'/%3E%3Ccircle cx='36' cy='36' r='7'/%3E%3C/g%3E%3C/svg%3E")}
-.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px;position:relative}
+h1,h2,h3,.qtext,.score-num,.gov-name,.circle b,.res-gov-points{font-family:"Thmanyah Serif Display","Thmanyah Sans","Segoe UI",Tahoma,serif}
+body{margin:0;color:var(--ink);min-height:100vh;background:radial-gradient(640px 320px at 50% -90px,rgba(201,162,39,.28),transparent 60%),linear-gradient(180deg,var(--sand),var(--bg) 46%);transition:background .3s,color .3s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.15'%3E%3Cpath d='M36 6l8 14 16-4-4 16 14 8-14 8 4 16-16-4-8 14-8-14-16 4 4-16L6 40l14-8-4-16 16 4z'/%3E%3Ccircle cx='36' cy='36' r='7'/%3E%3C/g%3E%3C/svg%3E")}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 42px;position:relative}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:900;font-size:18px;color:var(--deep)}
 .online{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;box-shadow:var(--shadow);min-height:44px}
-.dot{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
+.dot{width:11px;height:11px;border-radius:50%;background:#22c55e;animation:pulse 1.8s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 #themeBtn{min-width:44px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:var(--shadow)}
-header{text-align:center;padding:14px 0 4px}
-.emblem{width:74px;height:74px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle at 35% 30%,var(--green2),var(--green) 65%,#053d24);border:3px solid var(--gold);box-shadow:var(--shadow)}
-h1{margin:10px 0 2px;font-size:38px;color:var(--deep);letter-spacing:.2px}
-.goldline{width:120px;height:3px;margin:8px auto;border-radius:99px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.sub{color:var(--muted);margin:0 0 12px;line-height:1.7}
+.scene{border-radius:22px;overflow:hidden;border:1.5px solid var(--line);box-shadow:var(--shadow);margin-top:12px;line-height:0}
+.scene svg{width:100%;height:auto;display:block}
+.sunmoon .moon,.sunmoon .stars{display:none}
+html[data-theme="dark"] .sunmoon .sun{display:none}
+html[data-theme="dark"] .sunmoon .moon,html[data-theme="dark"] .sunmoon .stars{display:block}
+header{text-align:center;padding:10px 0 2px}
+h1{margin:6px 0 4px;font-size:42px;color:var(--deep);line-height:1.25}
+h1 .hl{color:var(--gold)}
+.sub{color:var(--muted);margin:0;line-height:1.8;font-size:17px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
-label{font-weight:800;display:block;margin:12px 0 6px}
-input,select{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;background:var(--chip);color:var(--ink);min-height:48px}
+label{font-weight:800;display:block;margin:4px 0 6px}
+input,select{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;background:var(--chip);color:var(--ink);min-height:50px}
 input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
-.cats{display:flex;flex-wrap:wrap;gap:8px}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.cats-head b{font-size:17px}
+#editCats{background:none;border:0;color:var(--teal);font-weight:900;font-size:16px;cursor:pointer;min-height:44px;padding:6px 4px}
+.cat-tag{display:inline-block;background:var(--sand);border:1.5px solid var(--line);color:var(--deep);border-radius:999px;padding:7px 16px;font-weight:800;margin-top:4px}
+html[data-theme="dark"] .cat-tag{color:var(--gold2)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .cat{padding:9px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:15px;min-height:44px;transition:.15s}
 .cat.on{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;border-color:var(--gold);font-weight:800}
-.btn{display:block;width:100%;padding:16px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;font-size:19px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 8px 20px rgba(10,92,54,.35);min-height:56px;transition:transform .12s}
-.btn:active{transform:scale(.985)}
-.btn:disabled{opacity:.5}
-.btn.ghost{background:var(--chip);color:var(--green);border:2px solid var(--green);box-shadow:none}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--teal),var(--green));color:#fff;font-size:20px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 10px 22px rgba(10,92,54,.35);min-height:58px;transition:transform .12s}
+.btn:active{transform:scale(.985)} .btn:disabled{opacity:.5}
+.btn.ghost{background:var(--chip);color:var(--green);border:2px solid var(--green);box-shadow:none;font-size:17px}
 html[data-theme="dark"] .btn.ghost{color:var(--gold2);border-color:var(--gold)}
-.btn.small{padding:12px;font-size:16px;min-height:48px}
+.btn.gold{background:linear-gradient(135deg,#755c14,#5c470d);color:#ffffff;box-shadow:0 8px 18px rgba(110,85,18,.35);font-size:17px}
+.btn.small{padding:12px;font-size:16px;min-height:50px}
 .row{display:flex;gap:10px}.row>*{flex:1}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
-td.pts{font-weight:900;color:var(--green);text-align:left}
-html[data-theme="dark"] td.pts{color:var(--gold2)}
-tr.me td{background:var(--sand)}
-.tabs{display:flex;gap:8px;margin-bottom:8px}
+.hidden{display:none!important}
+.center{text-align:center}.muted{color:var(--muted)}
+.banner{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;border-radius:18px;padding:16px;margin:12px 0;text-align:center;box-shadow:var(--shadow)}
+.banner b{font-size:19px}
+.linkbox{display:flex;gap:8px;margin-top:12px}
+.linkbox input{flex:1;direction:ltr;text-align:left;font-size:14px}
+.linkbox button{padding:0 18px;border-radius:13px;border:0;background:var(--green);color:#fff;font-weight:900;cursor:pointer;min-height:50px}
+/* الترتيب */
+.tabs{display:flex;gap:8px;margin-bottom:6px}
 .tab{flex:1;padding:11px;border-radius:13px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-weight:800;min-height:48px}
 .tab.on{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;border-color:var(--gold)}
-.hidden{display:none!important}
-.vs{display:flex;justify-content:space-between;align-items:center;text-align:center}
-.vs .who{flex:1}.vs .gov{font-weight:900;font-size:19px}.vs .score{font-size:34px;font-weight:900;color:var(--green)}
-html[data-theme="dark"] .vs .score{color:var(--gold2)}
-.squares{display:flex;gap:5px;justify-content:center;margin-top:6px}
-.sq{width:21px;height:21px;border-radius:7px;background:var(--sand);border:1px solid var(--line);font-size:12px;line-height:21px}
-.sq.صح{background:var(--green2);color:#fff}.sq.خطأ,.sq.فاضي{background:var(--red);color:#fff}.sq.جاوب{background:var(--gold);color:#fff}
-.timerbar{height:11px;background:var(--sand);border-radius:99px;overflow:hidden;margin:12px 0}
-.timerbar>div{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold));transition:width .25s linear}
-.qcat{color:var(--gold);font-weight:800;font-size:14px}
-.qtext{font-size:23px;font-weight:800;margin:8px 0 16px;line-height:1.65}
-.opt{display:block;width:100%;text-align:right;padding:15px;margin:8px 0;border:2px solid var(--line);border-radius:15px;background:var(--chip);color:var(--ink);font-size:17px;cursor:pointer;min-height:54px;transition:.15s}
-.opt.sel{border-color:var(--gold);background:var(--sand);font-weight:800}
-.opt.correct{border-color:var(--green2);background:rgba(29,158,99,.18);font-weight:900}
-.opt.wrong{border-color:var(--red);background:rgba(192,57,43,.14)}
-.big{font-size:58px;text-align:center}
-.center{text-align:center}
-.muted{color:var(--muted)}
-.spin{width:56px;height:56px;border:6px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:18px auto;animation:s 1s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
+.board-row{display:flex;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid var(--line);border-radius:12px}
+.board-row.me{background:var(--sand);outline:1.5px solid var(--gold)}
+.rank{width:36px;text-align:center;font-weight:900;font-size:17px;flex:none}
+.crown{font-size:22px;line-height:1}
+.crown small{display:block;font-size:11px;margin-top:-4px}
+.gdot{width:14px;height:14px;border-radius:5px;flex:none}
+.board-main{flex:1;min-width:0}
+.gov-name{font-weight:900;font-size:18px}
+.board-detail{color:var(--muted);font-size:13px;margin-top:2px}
+.board-pts{font-family:"Thmanyah Serif Display",serif;font-weight:900;font-size:24px;color:var(--green);flex:none}
+html[data-theme="dark"] .board-pts{color:var(--gold2)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}
+td.pts{font-weight:900;color:var(--green);text-align:left}
+/* المباراة */
+.scorecard{display:flex;justify-content:space-between;align-items:flex-start;text-align:center;gap:6px}
+.who{flex:1;min-width:0}
+.who .lbl{font-weight:900;font-size:17px}
+.who .gov{color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score-mid{font-family:"Thmanyah Serif Display",serif;font-size:40px;font-weight:900;line-height:1.1;padding-top:8px;direction:ltr}
+.score-mid .mine{color:var(--teal)} .score-mid .theirs{color:#e07a3f}
+.squares{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.sq{width:22px;height:22px;border-radius:7px;background:var(--sand);border:1.5px solid var(--line)}
+.sq.صح{background:var(--green2);border-color:var(--green2)}
+.sq.خطأ,.sq.فاضي{background:var(--red);border-color:var(--red)}
+.sq.جاوب{border-color:var(--gold);border-width:2.5px;background:transparent}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;margin-top:4px}
+.timerbar{height:12px;background:var(--sand);border-radius:99px;overflow:hidden;margin:10px 0 14px;border:1px solid var(--line)}
+.timerbar>div{height:100%;background:repeating-linear-gradient(90deg,var(--gold2) 0 10px,var(--gold) 10px 20px);transition:width .25s linear}
+.qcat{display:inline-block;background:var(--sand);color:var(--deep);border-radius:999px;padding:6px 18px;font-weight:900}
+html[data-theme="dark"] .qcat{color:var(--gold2)}
+.qcard{border:2.5px solid var(--teal);border-radius:18px;padding:22px 16px;text-align:center;margin:12px 0;background:var(--chip)}
+.qtext{font-size:24px;font-weight:800;line-height:1.65}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:2px solid var(--line);border-radius:18px;background:var(--chip);color:var(--ink);cursor:pointer;min-height:104px;padding:14px 8px;font-size:18px;font-weight:800;transition:.15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.opt .letter{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:900}
+.opt:nth-child(1) .letter{background:#12836f}.opt:nth-child(2) .letter{background:#2e86ab}
+.opt:nth-child(3) .letter{background:#c9a227}.opt:nth-child(4) .letter{background:#e07a3f}
+.opt.sel{border-color:var(--gold);background:var(--sand)}
+.opt.correct{border-color:var(--green2);background:rgba(29,158,99,.2)}
+.opt.wrong{border-color:var(--red);background:rgba(192,57,43,.15)}
+.opt:disabled{cursor:default;opacity:.92}
+.reactbar{display:flex;justify-content:space-around;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 10px;margin-top:14px;box-shadow:var(--shadow)}
+.reactbar button{background:none;border:0;font-size:27px;cursor:pointer;min-width:48px;min-height:48px;border-radius:50%;transition:transform .12s}
+.reactbar button:active{transform:scale(1.3)}
+#confetti{position:relative;height:0;z-index:5;pointer-events:none}
+#confetti canvas{position:absolute;top:0;inset-inline-start:0}
+.float-react{position:fixed;inset-inline-start:50%;bottom:110px;transform:translateX(50%);font-size:56px;pointer-events:none;animation:floatUp 1.6s ease-out forwards;z-index:50}
+@keyframes floatUp{0%{opacity:0;transform:translate(50%,20px) scale(.6)}18%{opacity:1;transform:translate(50%,0) scale(1.15)}100%{opacity:0;transform:translate(50%,-90px) scale(1)}}
+/* النتيجة */
+.res-title{font-size:34px;margin:12px 0 4px;color:var(--teal)}
+.circles{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.circle{width:104px;height:104px;border-radius:50%;background:var(--chip);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center}
+.circle b{font-size:25px;line-height:1.15}
+.circle span{color:var(--muted);font-size:13px;line-height:1.4}
+.circle .c1{color:var(--teal)} .circle .c2{color:#2e86ab} .circle .c3{color:var(--gold)}
+.govcard-head{display:flex;justify-content:space-between;align-items:center}
+.rank-chip{background:var(--sand);border:1.5px solid var(--gold);color:var(--deep);border-radius:999px;padding:6px 16px;font-weight:900}
+html[data-theme="dark"] .rank-chip{color:var(--gold2)}
+.res-gov-points{font-size:56px;font-weight:900;color:var(--teal);line-height:1.1}
+.neighbors{position:relative;margin:22px 6px 6px}
+.neighbors .track{position:absolute;top:13px;inset-inline:4%;height:3px;background:var(--line);border-radius:99px}
+.neighbors .pts-row{position:relative;display:flex;justify-content:space-between}
+.npt{text-align:center;width:20%}
+.npt .nd{width:24px;height:24px;border-radius:50%;margin:2px auto 6px;border:3px solid var(--card)}
+.npt.me .nd{width:34px;height:34px;margin-top:-3px;box-shadow:0 0 0 3px var(--teal)}
+.npt span{font-size:13px;color:var(--muted);display:block;line-height:1.35}
+.npt.me span{color:var(--ink);font-weight:900}
+.next-line{font-size:19px;font-weight:800;text-align:center;margin-top:14px}
+.next-line b{color:var(--teal)}
 .review{text-align:right;font-size:15px}
 .review div{padding:8px 0;border-bottom:1px solid var(--line)}
+.spin{width:56px;height:56px;border:6px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:18px auto;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+@media (max-width:380px){h1{font-size:34px}.circle{width:92px;height:92px}.qtext{font-size:21px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="topbar">
-  <div class="online" aria-live="polite"><span class="dot"></span> المتصلين الحين: <span id="onlineNow">…</span></div>
-  <button id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">🌙</button>
+  <div class="brand">تحدي المحافظات</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <div class="online" aria-live="polite"><span class="dot"></span><span id="onlineNow">…</span> متصل الآن</div>
+    <button id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">🌙</button>
+  </div>
 </div>
-<header>
-  <div class="emblem">🇸🇦</div>
-  <h1>تحدي المحافظات</h1>
-  <div class="goldline"></div>
-  <p class="sub">أي محافظة أذكى؟ العب مباشرة ضد لاعب من محافظة ثانية وارفع ترتيب محافظتك</p>
-</header>
+
+<div id="challengeBanner" class="banner hidden">
+  <b id="challengeText">وصلك تحدي!</b>
+  <div style="margin-top:6px">اختر محافظتك واسمك تحت، واضغط «اقبل التحدي»</div>
+</div>
 
 <!-- الرئيسية -->
 <section id="home">
+  <div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 560 210" role="img" aria-label="حصن طيني ونخيل وكثبان وعلم السعودية">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+    <rect width="560" height="210" fill="url(#sky)"/>
+    <g class="sunmoon">
+      <g class="sun"><circle cx="120" cy="52" r="26" fill="#f4c542"/><circle cx="120" cy="52" r="36" fill="#f4c542" opacity=".25"/></g>
+      <g class="moon"><circle cx="120" cy="52" r="24" fill="#f3ecd2"/><circle cx="132" cy="44" r="20" fill="var(--sky1)"/></g>
+      <g class="stars" fill="#ffe9a8"><circle cx="230" cy="34" r="3"/><circle cx="320" cy="22" r="2.5"/><circle cx="60" cy="96" r="2.5"/><circle cx="500" cy="40" r="3"/><circle cx="430" cy="70" r="2"/></g>
+    </g>
+    <ellipse cx="250" cy="46" rx="42" ry="13" fill="#ffffff" opacity=".75"/>
+    <ellipse cx="470" cy="34" rx="34" ry="11" fill="#ffffff" opacity=".6"/>
+    <path d="M0 168 Q140 108 280 150 T560 138 V210 H0 Z" fill="#d9c39a"/>
+    <path d="M0 188 Q180 140 360 172 T560 168 V210 H0 Z" fill="#e8d7ae"/>
+    <!-- حصن طيني -->
+    <g>
+      <rect x="330" y="92" width="130" height="82" rx="6" fill="#e3cf9f"/>
+      <rect x="330" y="92" width="130" height="14" fill="#cbb27e"/>
+      <path d="M330 92 l10-14 10 14 10-14 10 14 10-14 10 14 10-14 10 14 10-14 10 14 10-14 10 14" fill="#e3cf9f"/>
+      <rect x="452" y="66" width="58" height="108" rx="8" fill="#ecd9ab"/>
+      <path d="M452 66 l9-13 10 13 9-13 10 13 9-13 11 13" fill="#ecd9ab"/>
+      <rect x="452" y="104" width="58" height="8" fill="#cbb27e"/>
+      <path d="M470 174 v-26 a11 11 0 0 1 22 0 v26 Z" fill="#7a4a21"/>
+      <path d="M382 174 v-30 a13 13 0 0 1 26 0 v30 Z" fill="#8a5a2b"/>
+      <circle cx="362" cy="126" r="6" fill="#8a5a2b"/><circle cx="428" cy="126" r="6" fill="#8a5a2b"/>
+      <!-- العلم -->
+      <rect x="478" y="18" width="4" height="42" fill="#6b4a2a"/>
+      <path d="M482 18 h52 v30 h-52 Z" fill="#0a5c36"/>
+      <rect x="490" y="27" width="36" height="5" rx="2.5" fill="#fff"/>
+      <rect x="496" y="37" width="24" height="3.5" rx="1.75" fill="#fff"/>
+    </g>
+    <!-- نخيل -->
+    <g stroke="#0d7a45" stroke-width="6" fill="none" stroke-linecap="round">
+      <path d="M292 176 q4-44 -6-66"/><path d="M286 110 q-30-20-52-8"/><path d="M286 110 q-8-32-34-40"/><path d="M286 110 q16-30 42-34"/><path d="M286 110 q32-14 50 2"/>
+      <path d="M86 184 q-2-36 8-54"/><path d="M94 130 q-26-16-44-6"/><path d="M94 130 q-4-28-28-36"/><path d="M94 130 q16-24 38-26"/><path d="M94 130 q28-10 42 4"/>
+    </g>
+    <path d="M292 176 q4-44 -6-66" stroke="#8a5a2b" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M86 184 q-2-36 8-54" stroke="#8a5a2b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="280" cy="118" r="6" fill="#c9a227"/><circle cx="294" cy="120" r="6" fill="#c9a227"/>
+  </svg>
+  </div>
+
+  <header>
+    <h1>أي محافظة <span class="hl">أذكى؟</span></h1>
+    <p class="sub">تحدَّ لاعب من محافظة ثانية،<br>وكل جواب صح يرفع محافظتك في الترتيب.</p>
+  </header>
+
   <div class="card">
-    <label for="gov">محافظتك</label>
-    <select id="gov"></select>
-    <label for="name">اسمك (اختياري)</label>
-    <input id="name" maxlength="20" placeholder="مثال: أبو فهد">
-    <label>فئات الأسئلة (اختر 3 على الأقل)</label>
-    <div class="cats" id="cats"></div>
-    <button class="btn" id="playLive">العب مباشر ضد لاعب حقيقي ⚔️</button>
-    <button class="btn ghost" id="playBot">العب ضد الكمبيوتر 🤖</button>
+    <div class="pickrow">
+      <div><label for="gov">محافظتك</label><select id="gov"></select></div>
+      <div><label for="name">اسمك (اختياري)</label><input id="name" maxlength="20" placeholder="مثال: أبو فهد"></div>
+    </div>
+    <div class="cats-head"><b>أنواع الأسئلة</b><button id="editCats" type="button">✎ تعديل</button></div>
+    <span class="cat-tag" id="catsSummary">كل الأنواع</span>
+    <div class="cats hidden" id="cats"></div>
+    <button class="btn hidden" id="acceptChallenge">اقبل التحدي ⚔️</button>
+    <button class="btn" id="playLive">العب</button>
+    <div class="row">
+      <button class="btn ghost" id="challengeBtn">تحدَّ صديقك</button>
+      <button class="btn gold" id="shareGame">شارك اللعبة</button>
+    </div>
+    <button class="btn ghost small" id="playBot">العب ضد الكمبيوتر 🤖</button>
+    <div id="challengeBox" class="hidden">
+      <p class="center" style="font-weight:800;margin:14px 0 0">ارسـل الرابط لصديقك، وأول ما يفتحه ويدخل تبدأ مباراتكم 👇</p>
+      <div class="linkbox"><input id="challengeLink" readonly><button id="copyChallenge" type="button">انسخ</button></div>
+      <button class="btn gold small" id="waChallenge">ارسله واتساب</button>
+      <p class="muted center" id="challengeWait">بانتظار صديقك يدخل…</p>
+      <button class="btn ghost small" id="cancelChallenge">إلغاء التحدي</button>
+    </div>
     <p class="muted center" id="daily"></p>
     <p class="muted center" id="waitingNow"></p>
   </div>
 
   <div class="card">
+    <h2 style="margin:2px 0 10px">🏆 الترتيب</h2>
     <div class="tabs">
-      <button class="tab on" id="tabGovs">ترتيب المحافظات</button>
-      <button class="tab" id="tabRegions">ترتيب المناطق</button>
+      <button class="tab on" id="tabGovs">المحافظات</button>
+      <button class="tab" id="tabRegions">المناطق</button>
     </div>
-    <table id="board"></table>
+    <div id="board"></div>
   </div>
 
   <div class="card" id="vsCard">
@@ -136,35 +264,69 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
 <!-- المباراة -->
 <section id="match" class="hidden">
   <div class="card">
-    <div class="vs">
-      <div class="who"><div class="gov" id="meGov"></div><div class="muted" id="meName"></div><div class="score" id="meScore">0</div><div class="squares" id="meSq"></div></div>
-      <div style="font-weight:900;color:var(--gold)">ضد</div>
-      <div class="who"><div class="gov" id="oppGov"></div><div class="muted" id="oppName"></div><div class="score" id="oppScore">0</div><div class="squares" id="oppSq"></div></div>
+    <div class="scorecard">
+      <div class="who"><div class="lbl">أنت</div><div class="gov" id="meGov"></div><div class="squares" id="meSq"></div></div>
+      <div class="score-mid"><span class="mine" id="meScore">0</span> : <span class="theirs" id="oppScore">0</span></div>
+      <div class="who"><div class="lbl" id="oppName">لاعب</div><div class="gov" id="oppGov"></div><div class="squares" id="oppSq"></div></div>
     </div>
   </div>
-  <div class="card">
-    <div class="center muted" id="qInfo"></div>
-    <div class="timerbar"><div id="timerFill" style="width:100%"></div></div>
-    <div class="qcat" id="qCat"></div>
-    <div class="qtext" id="qText"></div>
-    <div id="opts"></div>
+  <div class="qmeta"><span id="qInfo"></span><span id="qSecs"></span></div>
+  <div class="timerbar"><div id="timerFill" style="width:100%"></div></div>
+  <div class="center"><span class="qcat" id="qCat"></span></div>
+  <div class="qcard"><div class="qtext" id="qText"></div></div>
+  <div class="opts" id="opts"></div>
+  <div class="reactbar" id="reactBar" aria-label="تفاعلات">
+    <button data-e="👏" aria-label="تصفيق">👏</button><button data-e="😂" aria-label="ضحك">😂</button>
+    <button data-e="🔥" aria-label="نار">🔥</button><button data-e="😮" aria-label="دهشة">😮</button>
+    <button data-e="😤" aria-label="تحدي">😤</button><button data-e="🤝" aria-label="مصافحة">🤝</button>
   </div>
 </section>
 
 <!-- النتيجة -->
 <section id="result" class="hidden">
-  <div class="card center">
-    <div class="big" id="resEmoji">🏆</div>
-    <h2 id="resTitle"></h2>
-    <p id="resScore" style="font-size:20px;font-weight:800"></p>
-    <p class="muted" id="resReason"></p>
-    <div class="row">
-      <button class="btn small" id="shareWa">شارك واتساب</button>
-      <button class="btn small ghost" id="copyLink">انسخ رابط اللعبة</button>
-    </div>
-    <button class="btn" id="again">العب مرة ثانية</button>
-    <button class="btn ghost" id="toHome">الرئيسية والترتيب</button>
+  <div id="confetti" aria-hidden="true"></div>
+  <div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 560 190">
+    <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+    <rect width="560" height="190" fill="url(#sky2)"/>
+    <g fill="#c9a227"><path d="M90 30 l4 14 14 4-14 4-4 14-4-14-14-4 14-4Z"/><path d="M470 24 l4 14 14 4-14 4-4 14-4-14-14-4 14-4Z"/></g>
+    <g fill="#d65d8f"><circle cx="170" cy="70" r="6"/><circle cx="400" cy="64" r="6"/></g>
+    <path d="M0 150 Q150 96 300 132 T560 124 V190 H0 Z" fill="#d9c39a"/>
+    <path d="M0 170 Q200 128 380 156 T560 152 V190 H0 Z" fill="#e8d7ae"/>
+    <rect x="216" y="86" width="86" height="66" rx="6" fill="#e3cf9f"/>
+    <path d="M216 86 l11-14 11 14 10-14 11 14 10-14 11 14 11-14 11 14" fill="#e3cf9f"/>
+    <rect x="318" y="104" width="58" height="48" rx="6" fill="#ecd9ab"/>
+    <path d="M318 104 l10-12 9 12 10-12 9 12 10-12 10 12" fill="#ecd9ab"/>
+    <path d="M246 152 v-24 a13 13 0 0 1 26 0 v24 Z" fill="#8a5a2b"/>
+    <path d="M232 62 l10-24 14 16 14-22 14 22 14-16 10 24 q-38 12-76 0Z" fill="#f4c542" stroke="#c9a227" stroke-width="3"/>
+  </svg>
   </div>
+  <div class="center">
+    <h2 class="res-title" id="resTitle"></h2>
+    <p id="resScore" style="font-size:20px;font-weight:800;margin:4px 0"></p>
+    <p class="muted" id="resReason"></p>
+  </div>
+  <div class="circles">
+    <div class="circle"><b class="c1" id="cirCorrect">–</b><span>صحيحة</span></div>
+    <div class="circle"><b class="c2" id="cirAvg">–</b><span>متوسط سرعتك</span></div>
+    <div class="circle"><b class="c3" id="cirRank">–</b><span id="cirRankLbl">محافظتك في الترتيب</span></div>
+  </div>
+  <div class="card" id="govCard">
+    <div class="govcard-head">
+      <div style="display:flex;gap:8px;align-items:center"><span class="gdot" id="resGovDot"></span><b class="gov-name" id="resGovName" style="font-size:22px"></b></div>
+      <span class="rank-chip" id="resGovRank"></span>
+    </div>
+    <div class="center"><span class="res-gov-points" id="resGovPoints">0</span> <span class="muted" style="font-size:18px">نقطة</span></div>
+    <p class="muted center" id="resGovNote"></p>
+    <div class="neighbors"><div class="track"></div><div class="pts-row" id="neighbors"></div></div>
+    <p class="next-line" id="nextLine"></p>
+  </div>
+  <div class="row">
+    <button class="btn small" id="shareWa">شارك واتساب</button>
+    <button class="btn small ghost" id="copyLink">انسخ رابط اللعبة</button>
+  </div>
+  <button class="btn" id="again">العب مرة ثانية</button>
+  <button class="btn ghost" id="toHome">الرئيسية والترتيب</button>
   <div class="card review"><h3 style="margin:4px 0">مراجعة الأسئلة</h3><div id="review"></div></div>
 </section>
 
@@ -175,7 +337,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
 const $ = id => document.getElementById(id);
 let playerId = localStorage.getItem("tm_player");
 if (!playerId) { playerId = "p-" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("tm_player", playerId); }
-let state = null, boardMode = "govs", matchId = null, pollTimer = null, lastQ = -2;
+let state = null, boardMode = "govs", matchId = null, pollTimer = null, lastQ = -2, lastReactSeq = 0;
+const challengeCode = new URLSearchParams(location.search).get("challenge");
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
@@ -188,6 +351,11 @@ function profile() {
     cats: [...document.querySelectorAll(".cat.on")].map(e => e.textContent) };
 }
 function show(id) { ["home","waiting","match","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+function saveProfile() { const p = profile(); localStorage.setItem("tm_gov", p.gov); localStorage.setItem("tm_name", p.name); localStorage.setItem("tm_cats", JSON.stringify(p.cats)); }
+function catsSummary() {
+  const on = document.querySelectorAll(".cat.on").length, all = document.querySelectorAll(".cat").length;
+  $("catsSummary").textContent = on === all ? "كل الأنواع" : on + " أنواع مختارة";
+}
 
 async function loadState() {
   state = await api("/api/state?playerId=" + encodeURIComponent(playerId));
@@ -199,8 +367,9 @@ async function loadState() {
     `<button type="button" class="cat ${!savedCats || savedCats.includes(c) ? "on" : ""}">${c}</button>`).join("");
   document.querySelectorAll(".cat").forEach(el => el.onclick = () => {
     if (el.classList.contains("on") && document.querySelectorAll(".cat.on").length <= 3) return alert("لازم 3 فئات على الأقل");
-    el.classList.toggle("on");
+    el.classList.toggle("on"); catsSummary();
   });
+  catsSummary();
   $("daily").textContent = state.daily ? `مبارياتك اليوم: ${state.daily.used} من ${state.daily.limit}` + (state.daily.streak > 1 ? ` • ستريك ${state.daily.streak} أيام 🔥` : "") : "";
   $("waitingNow").textContent = state.waiting ? `فيه ${state.waiting} لاعب ينتظر الحين` : "";
   renderBoard();
@@ -208,17 +377,33 @@ async function loadState() {
     `<tr><td>${v.a}</td><td class="pts">${v.aWins} - ${v.bWins}</td><td>${v.b}</td><td class="muted">${v.matches} مباراة</td></tr>`).join("")
     : `<tr><td class="muted">لسا ما فيه مواجهات، كن أول واحد يلعب</td></tr>`;
 }
+function crownFor(i, points) {
+  if (points <= 0 || i > 2) return `<span>${i + 1}</span>`;
+  const c = ["👑", "🥈", "🥉"][i];
+  return `<span class="crown">${c}<small>${i + 1}</small></span>`;
+}
 function renderBoard() {
+  if (!state) return;
   const rows = boardMode === "govs" ? state.leaderboard.govs : state.leaderboard.regions;
   const myGov = $("gov").value;
-  $("board").innerHTML = rows.map((r, i) =>
-    `<tr class="${r.name === myGov ? "me" : ""}"><td>${i === 0 && r.points > 0 ? "👑" : i + 1}</td><td><b>${r.name}</b>${r.region ? `<div class="muted" style="font-size:12px">${r.region}</div>` : ""}</td><td class="muted">${r.matches} مباراة</td><td class="pts">${r.points}</td></tr>`).join("");
+  $("board").innerHTML = rows.map((r, i) => `
+    <div class="board-row ${r.name === myGov ? "me" : ""}">
+      <div class="rank">${crownFor(i, r.points)}</div>
+      <span class="gdot" style="background:${r.color || "#0d7a45"}"></span>
+      <div class="board-main">
+        <div class="gov-name">${r.name}</div>
+        <div class="board-detail">${r.matches} مباراة · فوز ${r.wins || 0}${r.correctPct !== null && r.correctPct !== undefined ? ` · صح ${r.correctPct}%` : ""}${r.avgSec ? ` · ${r.avgSec} ث` : ""}</div>
+      </div>
+      <div class="board-pts">${r.points}</div>
+    </div>`).join("");
 }
 $("tabGovs").onclick = () => { boardMode = "govs"; $("tabGovs").classList.add("on"); $("tabRegions").classList.remove("on"); renderBoard(); };
 $("tabRegions").onclick = () => { boardMode = "regions"; $("tabRegions").classList.add("on"); $("tabGovs").classList.remove("on"); renderBoard(); };
 $("gov").onchange = renderBoard;
-
-function saveProfile() { const p = profile(); localStorage.setItem("tm_gov", p.gov); localStorage.setItem("tm_name", p.name); localStorage.setItem("tm_cats", JSON.stringify(p.cats)); }
+$("editCats").onclick = () => {
+  const open = $("cats").classList.toggle("hidden") === false;
+  $("editCats").textContent = open ? "✓ تم" : "✎ تعديل";
+};
 
 $("playLive").onclick = async () => {
   saveProfile();
@@ -245,30 +430,105 @@ async function playComputer() {
 $("playBot").onclick = playComputer;
 $("waitBot").onclick = playComputer;
 
-function squares(el, prog) {
-  el.innerHTML = prog.map(s => `<div class="sq ${s}">${s === "صح" ? "✓" : s === "خطأ" || s === "فاضي" ? "✗" : s === "جاوب" ? "•" : ""}</div>`).join("");
+/* تحدي صديق */
+let myChallenge = null, challengePoll = null;
+$("challengeBtn").onclick = async () => {
+  saveProfile();
+  try {
+    const d = await api("/api/challenge", profile());
+    myChallenge = d.code;
+    const link = location.origin + d.path;
+    $("challengeLink").value = link;
+    $("challengeBox").classList.remove("hidden");
+    $("waChallenge").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(
+      `أتحداك في لعبة تحدي المحافظات 🇸🇦 أنا من ${$("gov").value}، تقدر تهزمني؟ ادخل من هنا: ` + link), "_blank");
+    clearInterval(challengePoll);
+    challengePoll = setInterval(async () => {
+      try {
+        const c = await api("/api/challenge?code=" + myChallenge + "&playerId=" + encodeURIComponent(playerId));
+        if (c.matchId) { clearInterval(challengePoll); $("challengeBox").classList.add("hidden"); startMatch(c.matchId); }
+      } catch (e) { clearInterval(challengePoll); $("challengeWait").textContent = e.message; }
+    }, 1500);
+  } catch (e) { alert(e.message); }
+};
+$("copyChallenge").onclick = async () => { await navigator.clipboard.writeText($("challengeLink").value); $("copyChallenge").textContent = "اننسخ ✅"; };
+$("cancelChallenge").onclick = async () => {
+  clearInterval(challengePoll);
+  if (myChallenge) await api("/api/challenge/cancel", { code: myChallenge, playerId }).catch(()=>{});
+  myChallenge = null; $("challengeBox").classList.add("hidden");
+};
+$("shareGame").onclick = async () => {
+  const text = "أي محافظة أذكى؟ 🇸🇦 العب تحدي المحافظات ضد لاعب من محافظة ثانية وارفع ترتيب محافظتك";
+  if (navigator.share) { try { await navigator.share({ title: "تحدي المحافظات", text, url: location.origin + "/" }); } catch (e) {} }
+  else { await navigator.clipboard.writeText(text + " " + location.origin + "/"); $("shareGame").textContent = "اننسخ الرابط ✅"; }
+};
+async function initChallenge() {
+  if (!challengeCode) return;
+  try {
+    const c = await api("/api/challenge?code=" + encodeURIComponent(challengeCode) + "&playerId=" + encodeURIComponent(playerId));
+    if (c.mine) return;
+    if (c.matchId) { $("challengeText").textContent = "هذا التحدي بدأ خلاص، العب مباراة جديدة من تحت 👇"; }
+    else $("challengeText").textContent = `⚔️ ${c.hostName || "لاعب"} من ${c.hostGov} يتحداك!`;
+    $("challengeBanner").classList.remove("hidden");
+    if (!c.matchId) {
+      $("acceptChallenge").classList.remove("hidden");
+      $("acceptChallenge").onclick = async () => {
+        saveProfile();
+        try {
+          const d = await api("/api/challenge/join", { ...profile(), code: challengeCode });
+          history.replaceState(null, "", "/");
+          startMatch(d.matchId);
+        } catch (e) { alert(e.message); }
+      };
+    }
+  } catch (e) {
+    $("challengeText").textContent = e.message;
+    $("challengeBanner").classList.remove("hidden");
+  }
 }
+
+/* المباراة */
+function squares(el, prog) {
+  el.innerHTML = prog.map(s => `<div class="sq ${s}" title="${s}"></div>`).join("");
+}
+function floatReact(emoji) {
+  const d = document.createElement("div");
+  d.className = "float-react"; d.textContent = emoji;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1700);
+}
+document.querySelectorAll("#reactBar button").forEach(b => b.onclick = async () => {
+  floatReact(b.dataset.e);
+  if (matchId) await api("/api/react", { matchId, playerId, emoji: b.dataset.e }).catch(()=>{});
+});
 function startMatch(id) {
-  matchId = id; lastQ = -2; show("match");
+  matchId = id; lastQ = -2; lastReactSeq = 0; show("match");
   clearInterval(pollTimer);
   pollTimer = setInterval(pollMatch, 700); pollMatch();
 }
 async function pollMatch() {
   let m;
   try { m = await api("/api/match/" + matchId + "?playerId=" + encodeURIComponent(playerId)); } catch (e) { return; }
-  $("meGov").textContent = m.me.gov; $("meName").textContent = m.me.name;
-  $("oppGov").textContent = m.opp.gov; $("oppName").textContent = m.opp.name + (m.opp.bot ? " 🤖" : "");
-  $("meScore").textContent = m.me.score; $("oppScore").textContent = m.opp.score;
+  $("meGov").textContent = m.me.gov + (m.me.name ? " • " + m.me.name : "");
+  $("oppGov").textContent = m.opp.gov;
+  $("oppName").textContent = (m.opp.bot ? "الكمبيوتر 🤖" : m.opp.name || "لاعب");
+  countUp($("meScore"), m.me.score); countUp($("oppScore"), m.opp.score);
   squares($("meSq"), m.me.progress); squares($("oppSq"), m.opp.progress);
+  (m.reactions || []).forEach(r => {
+    if (r.seq > lastReactSeq) { lastReactSeq = r.seq; if (!r.mine) floatReact(r.emoji); }
+  });
   if (m.finished) { clearInterval(pollTimer); return showResult(m); }
   if (m.qIndex < 0) {
     $("qInfo").textContent = "استعد… تبدأ المباراة بعد " + Math.ceil(m.startInMs / 1000);
-    $("qText").textContent = `${m.me.gov} ضد ${m.opp.gov}`; $("qCat").textContent = ""; $("opts").innerHTML = "";
+    $("qSecs").textContent = "";
+    $("qText").textContent = `${m.me.gov} ضد ${m.opp.gov}`; $("qCat").textContent = "⚔️"; $("opts").innerHTML = "";
     $("timerFill").style.width = "100%"; return;
   }
-  $("qInfo").textContent = `السؤال ${m.qIndex + 1} من 5` + (m.inReveal ? " • الإجابة الصحيحة بالأخضر" : "");
+  $("qInfo").textContent = `السؤال ${m.qIndex + 1} من 5` + (m.inReveal ? " • الصح بالأخضر" : "");
+  $("qSecs").textContent = m.inReveal ? "" : Math.ceil(m.qEndsInMs / 1000) + " ثانية";
   $("timerFill").style.width = (m.inReveal ? (m.nextInMs / 2500 * 100) : (m.qEndsInMs / 10000 * 100)) + "%";
   if (m.qIndex !== lastQ || m.inReveal) {
+    const firstRender = m.qIndex !== lastQ;
     lastQ = m.qIndex;
     $("qCat").textContent = m.question.cat;
     $("qText").textContent = m.question.text;
@@ -277,7 +537,7 @@ async function pollMatch() {
       if (m.inReveal && i === m.question.correct) cls += " correct";
       else if (m.inReveal && i === m.myChoice) cls += " wrong";
       else if (!m.inReveal && i === m.myChoice) cls += " sel";
-      return `<button class="${cls}" data-i="${i}" ${m.inReveal || m.myChoice !== null ? "disabled" : ""}>${"أبجد"[i]}. ${o}</button>`;
+      return `<button class="${cls}" data-i="${i}" ${m.inReveal || m.myChoice !== null ? "disabled" : ""}><span class="letter">${"أبجد"[i]}</span><span>${o}</span></button>`;
     }).join("");
     document.querySelectorAll(".opt").forEach(el => el.onclick = async () => {
       document.querySelectorAll(".opt").forEach(x => x.disabled = true);
@@ -286,23 +546,79 @@ async function pollMatch() {
     });
   }
 }
+function countUp(el, to) {
+  const from = Number(el.textContent) || 0;
+  if (from === to) { el.textContent = to; return; }
+  if (window.createjs && createjs.Tween) {
+    const o = { v: from };
+    createjs.Tween.get(o, { override: true }).to({ v: to }, 450, createjs.Ease.quadOut)
+      .addEventListener("change", () => el.textContent = Math.round(o.v));
+  } else el.textContent = to;
+}
+function confetti() {
+  const box = $("confetti");
+  if (!window.Konva || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  box.innerHTML = "";
+  const w = Math.min(560, document.querySelector(".wrap").clientWidth - 28), h = 300;
+  const stage = new Konva.Stage({ container: "confetti", width: w, height: h });
+  const layer = new Konva.Layer(); stage.add(layer);
+  const colors = ["#0d7a45", "#c9a227", "#e6c65c", "#12836f", "#ffffff"];
+  const parts = [];
+  for (let i = 0; i < 70; i++) {
+    const r = new Konva.Rect({ x: Math.random() * w, y: -20 - Math.random() * 120,
+      width: 6 + Math.random() * 6, height: 9 + Math.random() * 8,
+      fill: colors[i % colors.length], rotation: Math.random() * 360, cornerRadius: 2 });
+    r._vy = 2.2 + Math.random() * 2.6; r._vx = -1 + Math.random() * 2; r._vr = -6 + Math.random() * 12;
+    layer.add(r); parts.push(r);
+  }
+  const t0 = Date.now();
+  const anim = new Konva.Animation(() => {
+    parts.forEach(r => { r.y(r.y() + r._vy); r.x(r.x() + r._vx); r.rotation(r.rotation() + r._vr); });
+    if (Date.now() - t0 > 3400) { anim.stop(); stage.destroy(); box.innerHTML = ""; }
+  }, layer);
+  anim.start();
+}
 function showResult(m) {
   show("result");
   const r = m.result;
-  $("resEmoji").textContent = m.cancelled ? "😕" : r.draw ? "🤝" : r.iWon ? "🏆" : "💪";
-  $("resTitle").textContent = m.cancelled ? "انلغت المباراة" : r.draw ? "تعادل!" : r.iWon ? `فازت ${m.me.gov}!` : `فازت ${m.opp.gov}`;
+  $("resTitle").textContent = m.cancelled ? "انلغت المباراة 😕"
+    : r.draw ? "تعادل! 🤝"
+    : r.iWon ? `رفعت راس ${m.me.gov}! 🎉`
+    : `خيرها بغيرها يا بطل ${m.me.gov} 💪`;
   $("resScore").textContent = `${m.me.gov} ${r.myScore} — ${r.oppScore} ${m.opp.gov}`;
   $("resReason").textContent = r.reason;
+  const ms = r.myStats || { correct: 0, avgSec: null };
+  $("cirCorrect").textContent = ms.correct + "/5";
+  $("cirAvg").textContent = ms.avgSec !== null && ms.avgSec !== undefined ? ms.avgSec + " ث" : "–";
+  const gc = r.govCard;
+  if (gc) {
+    $("cirRank").textContent = "#" + gc.rank;
+    $("cirRankLbl").textContent = gc.name + " في الترتيب";
+    $("resGovName").textContent = gc.name;
+    $("resGovDot").style.background = gc.color || "#0d7a45";
+    $("resGovRank").textContent = `المركز ${gc.rank} من ${gc.total}`;
+    $("resGovPoints").textContent = "0"; countUp($("resGovPoints"), gc.points);
+    $("resGovNote").textContent = m.cancelled ? "نقاط محافظتك ما تغيّرت" : `نقاطك انضافت لمحافظتك (+${r.myScore})`;
+    const pts = [];
+    if (gc.above) pts.push({ ...gc.above, me: false });
+    pts.push({ name: gc.name, points: gc.points, color: gc.color, me: true });
+    if (gc.below) pts.push({ ...gc.below, me: false });
+    $("neighbors").innerHTML = pts.map(p =>
+      `<div class="npt ${p.me ? "me" : ""}"><div class="nd" style="background:${p.color || "#0d7a45"}"></div><span>${p.name}</span><span>${p.points}</span></div>`).join("");
+    $("nextLine").innerHTML = !gc.above ? "🏆 محافظتك في الصدارة، حافظ عليها!"
+      : gc.pointsToNext > 0 ? `باقي <b>${gc.pointsToNext} نقطة</b> وتتجاوز ${gc.above.name}`
+      : `متعادل مع ${gc.above.name}، نقطة وحدة وتتقدم!`;
+  }
   $("review").innerHTML = r.review.map((q, i) =>
     `<div><b>${i + 1}. ${q.text}</b><br>الصح: ${q.options[q.correct]} ${q.myChoice === q.correct ? "✅" : q.myChoice === null ? "⏰ ما جاوبت" : "❌ جوابك: " + q.options[q.myChoice]}</div>`).join("");
   const text = `لعبت تحدي المحافظات: ${m.me.gov} ${r.myScore} — ${r.oppScore} ${m.opp.gov}. تقدر تهزم محافظتي؟`;
-  $("shareWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + location.href), "_blank");
-  $("copyLink").onclick = async () => { await navigator.clipboard.writeText(location.href); $("copyLink").textContent = "اننسخ الرابط ✅"; };
+  $("shareWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + location.origin + "/"), "_blank");
+  $("copyLink").onclick = async () => { await navigator.clipboard.writeText(location.origin + "/"); $("copyLink").textContent = "اننسخ الرابط ✅"; };
+  if (r.iWon && !m.cancelled) confetti();
   loadState();
 }
 $("again").onclick = () => { show("home"); loadState(); };
 $("toHome").onclick = () => { show("home"); loadState(); };
-// الوضع الليلي / النهاري
 function syncThemeBtn(){ $("themeBtn").textContent = document.documentElement.dataset.theme === "dark" ? "☀️" : "🌙"; }
 $("themeBtn").onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -311,12 +627,11 @@ $("themeBtn").onclick = () => {
   syncThemeBtn();
 };
 syncThemeBtn();
-// حضور: المتصلين حالياً
 async function heartbeat(){
   try { const d = await api("/api/presence", { playerId }); $("onlineNow").textContent = d.online; } catch(e){}
 }
 heartbeat(); setInterval(heartbeat, 10000);
-loadState().catch(e => alert(e.message));
+loadState().then(initChallenge).catch(e => alert(e.message));
 </script>
 </body>
 </html>
