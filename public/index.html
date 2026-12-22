@@ -8,64 +8,88 @@
 <meta property="og:title" content="تحدي المحافظات | أي محافظة أذكى؟">
 <meta property="og:description" content="اختر محافظتك والعب مباشرة ضد لاعب من محافظة ثانية. 5 أسئلة، والفائز يرفع ترتيب محافظته.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#063d24">
+<script>(function(){var t=localStorage.getItem("tm_theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;})();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
 <style>
-:root{--green:#0a7a42;--green2:#0d9a55;--dark:#0b2e1f;--bg:#f2f7f3;--card:#fff;--gold:#d9a51f;--muted:#6b7a70;--red:#d64545}
+:root{--green:#0a5c36;--green2:#0d7a45;--deep:#063d24;--gold:#c9a227;--gold2:#e6c65c;--sand:#f4ecd9;--bg:#f7f3e8;--card:#fffdf7;--ink:#17301f;--muted:#6d7a6a;--line:#e3dcc4;--red:#c0392b;--chip:#fff;--shadow:0 10px 30px rgba(6,61,36,.12)}
+html[data-theme="dark"]{--green:#1d9e63;--green2:#25b874;--deep:#eaf5ec;--gold:#d9b23a;--gold2:#f0d47a;--sand:#123524;--bg:#07231a;--card:#0c3325;--ink:#eef6ee;--muted:#a9bfa9;--line:#1d4d38;--chip:#0f3d2b;--shadow:0 10px 30px rgba(0,0,0,.45)}
 *{box-sizing:border-box;font-family:"Thmanyah Sans","Segoe UI",Tahoma,Arial,sans-serif}
 h1,h2,h3,.qtext,.vs .gov,.vs .score{font-family:"Thmanyah Serif Display","Thmanyah Sans","Segoe UI",Tahoma,serif}
-body{margin:0;background:linear-gradient(180deg,#e7f4ec,var(--bg));color:#14301f;min-height:100vh}
-.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
-header{text-align:center;padding:18px 0 6px}
-header .flag{font-size:40px}
-h1{margin:4px 0;font-size:34px;color:var(--dark)}
-.sub{color:var(--muted);margin:0 0 14px}
-.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 18px rgba(10,80,45,.08)}
-label{font-weight:700;display:block;margin:10px 0 6px}
-input,select{width:100%;padding:12px;border:1.5px solid #cfddd3;border-radius:12px;font-size:16px;background:#fff}
+body{margin:0;color:var(--ink);min-height:100vh;background:
+ radial-gradient(600px 300px at 50% -80px,rgba(201,162,39,.25),transparent 60%),
+ linear-gradient(180deg,var(--sand),var(--bg) 45%);transition:background .3s,color .3s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='.16'%3E%3Cpath d='M36 6l8 14 16-4-4 16 14 8-14 8 4 16-16-4-8 14-8-14-16 4 4-16L6 40l14-8-4-16 16 4z'/%3E%3Ccircle cx='36' cy='36' r='7'/%3E%3C/g%3E%3C/svg%3E")}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px;position:relative}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.online{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;box-shadow:var(--shadow);min-height:44px}
+.dot{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+#themeBtn{min-width:44px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:var(--shadow)}
+header{text-align:center;padding:14px 0 4px}
+.emblem{width:74px;height:74px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle at 35% 30%,var(--green2),var(--green) 65%,#053d24);border:3px solid var(--gold);box-shadow:var(--shadow)}
+h1{margin:10px 0 2px;font-size:38px;color:var(--deep);letter-spacing:.2px}
+.goldline{width:120px;height:3px;margin:8px auto;border-radius:99px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sub{color:var(--muted);margin:0 0 12px;line-height:1.7}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
+label{font-weight:800;display:block;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;background:var(--chip);color:var(--ink);min-height:48px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 .cats{display:flex;flex-wrap:wrap;gap:8px}
-.cat{padding:8px 14px;border-radius:999px;border:1.5px solid #cfddd3;background:#fff;cursor:pointer;font-size:15px}
-.cat.on{background:var(--green);color:#fff;border-color:var(--green)}
-.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;font-size:19px;font-weight:800;cursor:pointer;margin-top:14px}
+.cat{padding:9px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-size:15px;min-height:44px;transition:.15s}
+.cat.on{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;border-color:var(--gold);font-weight:800}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;font-size:19px;font-weight:900;cursor:pointer;margin-top:14px;box-shadow:0 8px 20px rgba(10,92,54,.35);min-height:56px;transition:transform .12s}
+.btn:active{transform:scale(.985)}
 .btn:disabled{opacity:.5}
-.btn.ghost{background:#fff;color:var(--green);border:2px solid var(--green)}
-.btn.small{padding:11px;font-size:16px}
+.btn.ghost{background:var(--chip);color:var(--green);border:2px solid var(--green);box-shadow:none}
+html[data-theme="dark"] .btn.ghost{color:var(--gold2);border-color:var(--gold)}
+.btn.small{padding:12px;font-size:16px;min-height:48px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:8px 4px;border-bottom:1px solid #eef3ef;text-align:right}
-td.pts{font-weight:800;color:var(--green);text-align:left}
-tr.me{background:#e9f7ee;border-radius:8px}
+td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+td.pts{font-weight:900;color:var(--green);text-align:left}
+html[data-theme="dark"] td.pts{color:var(--gold2)}
+tr.me td{background:var(--sand)}
 .tabs{display:flex;gap:8px;margin-bottom:8px}
-.tab{flex:1;padding:10px;border-radius:12px;border:1.5px solid #cfddd3;background:#fff;cursor:pointer;font-weight:700}
-.tab.on{background:var(--dark);color:#fff}
+.tab{flex:1;padding:11px;border-radius:13px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font-weight:800;min-height:48px}
+.tab.on{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;border-color:var(--gold)}
 .hidden{display:none!important}
 .vs{display:flex;justify-content:space-between;align-items:center;text-align:center}
-.vs .who{flex:1}.vs .gov{font-weight:800;font-size:18px}.vs .score{font-size:30px;font-weight:900;color:var(--green)}
+.vs .who{flex:1}.vs .gov{font-weight:900;font-size:19px}.vs .score{font-size:34px;font-weight:900;color:var(--green)}
+html[data-theme="dark"] .vs .score{color:var(--gold2)}
 .squares{display:flex;gap:5px;justify-content:center;margin-top:6px}
-.sq{width:20px;height:20px;border-radius:6px;background:#e3ece5;font-size:12px;line-height:20px}
+.sq{width:21px;height:21px;border-radius:7px;background:var(--sand);border:1px solid var(--line);font-size:12px;line-height:21px}
 .sq.صح{background:var(--green2);color:#fff}.sq.خطأ,.sq.فاضي{background:var(--red);color:#fff}.sq.جاوب{background:var(--gold);color:#fff}
-.timerbar{height:10px;background:#e3ece5;border-radius:99px;overflow:hidden;margin:12px 0}
+.timerbar{height:11px;background:var(--sand);border-radius:99px;overflow:hidden;margin:12px 0}
 .timerbar>div{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold));transition:width .25s linear}
-.qcat{color:var(--muted);font-size:14px}
-.qtext{font-size:22px;font-weight:800;margin:8px 0 16px;line-height:1.6}
-.opt{display:block;width:100%;text-align:right;padding:14px;margin:8px 0;border:2px solid #dbe7de;border-radius:14px;background:#fff;font-size:17px;cursor:pointer}
-.opt.sel{border-color:var(--gold);background:#fdf6e0}
-.opt.correct{border-color:var(--green2);background:#e9f7ee;font-weight:800}
-.opt.wrong{border-color:var(--red);background:#fdecec}
-.big{font-size:56px;text-align:center}
+.qcat{color:var(--gold);font-weight:800;font-size:14px}
+.qtext{font-size:23px;font-weight:800;margin:8px 0 16px;line-height:1.65}
+.opt{display:block;width:100%;text-align:right;padding:15px;margin:8px 0;border:2px solid var(--line);border-radius:15px;background:var(--chip);color:var(--ink);font-size:17px;cursor:pointer;min-height:54px;transition:.15s}
+.opt.sel{border-color:var(--gold);background:var(--sand);font-weight:800}
+.opt.correct{border-color:var(--green2);background:rgba(29,158,99,.18);font-weight:900}
+.opt.wrong{border-color:var(--red);background:rgba(192,57,43,.14)}
+.big{font-size:58px;text-align:center}
 .center{text-align:center}
 .muted{color:var(--muted)}
-.spin{width:54px;height:54px;border:6px solid #d8ead d;border:6px solid #d8eadd;border-top-color:var(--green);border-radius:50%;margin:18px auto;animation:s 1s linear infinite}
+.spin{width:56px;height:56px;border:6px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:18px auto;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 .review{text-align:right;font-size:15px}
-.review div{padding:8px 0;border-bottom:1px solid #eef3ef}
+.review div{padding:8px 0;border-bottom:1px solid var(--line)}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div class="topbar">
+  <div class="online" aria-live="polite"><span class="dot"></span> المتصلين الحين: <span id="onlineNow">…</span></div>
+  <button id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">🌙</button>
+</div>
 <header>
-  <div class="flag">🇸🇦</div>
+  <div class="emblem">🇸🇦</div>
   <h1>تحدي المحافظات</h1>
+  <div class="goldline"></div>
   <p class="sub">أي محافظة أذكى؟ العب مباشرة ضد لاعب من محافظة ثانية وارفع ترتيب محافظتك</p>
 </header>
 
@@ -278,6 +302,20 @@ function showResult(m) {
 }
 $("again").onclick = () => { show("home"); loadState(); };
 $("toHome").onclick = () => { show("home"); loadState(); };
+// الوضع الليلي / النهاري
+function syncThemeBtn(){ $("themeBtn").textContent = document.documentElement.dataset.theme === "dark" ? "☀️" : "🌙"; }
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("tm_theme", next);
+  syncThemeBtn();
+};
+syncThemeBtn();
+// حضور: المتصلين حالياً
+async function heartbeat(){
+  try { const d = await api("/api/presence", { playerId }); $("onlineNow").textContent = d.online; } catch(e){}
+}
+heartbeat(); setInterval(heartbeat, 10000);
 loadState().catch(e => alert(e.message));
 </script>
 </body>
