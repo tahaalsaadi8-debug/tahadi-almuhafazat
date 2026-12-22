@@ -33,6 +33,11 @@ const siteStats = {
   lastMatchAt: null        // وقت آخر مباراة بدأت
 };
 
+// ---------- الحضور: المتصلين حالياً ----------
+const presence = new Map(); // playerId -> آخر ظهور
+function touchPresence(id){ if(id) presence.set(id, Date.now()); }
+function onlineNow(){ const cut=Date.now()-30000; for(const [id,t] of presence) if(t<cut) presence.delete(id); return presence.size; }
+
 const today = () => new Date().toISOString().slice(0, 10);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -234,6 +239,7 @@ function adminStats() {
     computerMatches: siteStats.computerMatches,
     runningMatches: running,
     waitingInQueue: queue.length,
+    onlineNow: onlineNow(),
     lastMatchAt: siteStats.lastMatchAt ? new Date(siteStats.lastMatchAt).toISOString() : null,
     serverStartedAt: new Date(siteStats.startedAt).toISOString(),
     topGovernorates: lb.govs.slice(0, 5).map(g => ({ name: g.name, points: g.points, matches: g.matches, wins: g.wins })),
@@ -269,6 +275,7 @@ ${card("لاعبين فريدين", s.uniquePlayers)}
 ${card("كل المباريات", s.totalMatches, `مباشرة ${s.liveMatches} · ضد الكمبيوتر ${s.computerMatches}`)}
 ${card("مباريات جارية الآن", s.runningMatches)}
 ${card("منتظرين بالطابور الآن", s.waitingInQueue)}
+${card("المتصلين حالياً", s.onlineNow)}
 ${card("آخر مباراة", fmtDate(s.lastMatchAt))}
 </div>
 <table><tr><th>#</th><th>المحافظة</th><th>النقاط</th><th>مباريات</th><th>فوز</th></tr>${top}</table>
@@ -309,6 +316,12 @@ const server = http.createServer(async (req, res) => {
       if (!adminOk(url)) return send(res, 404, { error: "مو موجود" });
       return send(res, 200, adminStats());
     }
+    if (p === "/api/presence" && req.method === "POST") {
+      const b = await readBody(req);
+      touchPresence(b.playerId);
+      if (b.playerId) siteStats.uniquePlayers.add(b.playerId);
+      return send(res, 200, { online: onlineNow() });
+    }
     if (p === "/api/state") {
       const pid = url.searchParams.get("playerId") || "";
       const pl = pid ? getPlayer(pid) : null;
@@ -318,6 +331,7 @@ const server = http.createServer(async (req, res) => {
         leaderboard: leaderboard(),
         vs: [...vsRecords.values()].sort((a, b) => b.matches - a.matches).slice(0, 10),
         waiting: queue.length,
+        online: onlineNow(),
         daily: pl ? { used: pl.count, limit: DAILY_LIMIT, streak: pl.streak } : null
       });
     }
